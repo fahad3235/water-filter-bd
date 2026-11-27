@@ -129,5 +129,5 @@ GitHub Pages (static site, `main` branch, root). No build step.
 
 ## Status
 
-Factory run #464 (2026-11-27, 18:00 Asia/Dhaka). Complete and verified —
+Factory run #467 (2026-11-27, 18:00 Asia/Dhaka). Complete and verified —
 see `TEST_RESULTS.md`.
