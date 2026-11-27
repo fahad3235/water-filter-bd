@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Filter BD — Home Purifier Tracker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div>
+      <h1 data-i18n="appTitle">Water Filter BD</h1>
+      <p class="tagline" data-i18n="tagline">Track your home water purifier — cartridges, changes &amp; TDS, all offline.</p>
+    </div>
+    <button id="lang-btn" class="btn lang-btn" type="button">বাংলা</button>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab-btn active" data-tab="dashboard" data-i18n="tabDashboard" type="button">Dashboard</button>
+    <button class="tab-btn" data-tab="filters" data-i18n="tabFilters" type="button">Filters</button>
+    <button class="tab-btn" data-tab="cartridges" data-i18n="tabCartridges" type="button">Cartridges</button>
+    <button class="tab-btn" data-tab="tds" data-i18n="tabTds" type="button">TDS Log</button>
+    <button class="tab-btn" data-tab="settings" data-i18n="tabSettings" type="button">Settings</button>
+  </nav>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard" class="tab-panel active">
+    <div class="stats">
+      <div class="stat"><span class="stat-num" id="stat-units">0</span><span class="stat-label" data-i18n="statUnits">Filter units</span></div>
+      <div class="stat warn"><span class="stat-num" id="stat-due-soon">0</span><span class="stat-label" data-i18n="statDueSoon">Due soon</span></div>
+      <div class="stat bad"><span class="stat-num" id="stat-overdue">0</span><span class="stat-label" data-i18n="statOverdue">Overdue</span></div>
+      <div class="stat"><span class="stat-num" id="stat-spent">৳0</span><span class="stat-label" data-i18n="statSpent">Spent on cartridges</span></div>
+      <div class="stat"><span class="stat-num" id="stat-tds">—</span><span class="stat-label" data-i18n="statLatestTds">Latest TDS</span></div>
+    </div>
+    <h2 data-i18n="remindersTitle">Cartridge reminders</h2>
+    <div id="reminders-list"></div>
+  </section>
+
+  <!-- FILTERS -->
+  <section id="tab-filters" class="tab-panel">
+    <h2 id="unit-form-title" data-i18n="addUnit">Add filter unit</h2>
+    <form id="unit-form" class="form" novalidate>
+      <div class="field"><label for="unit-name" data-i18n="unitName">Unit name</label>
+        <input id="unit-name" type="text" maxlength="60" data-i18n-ph="unitNamePh" placeholder="e.g. Kitchen RO" required></div>
+      <div class="field"><label for="unit-type" data-i18n="unitType">Purifier type</label>
+        <select id="unit-type">
+          <option value="ro" data-i18n="typeRO">RO (Reverse Osmosis)</option>
+          <option value="uv" data-i18n="typeUV">UV</option>
+          <option value="uf" data-i18n="typeUF">UF (Ultrafiltration)</option>
+          <option value="carbon" data-i18n="typeCarbon">Carbon / Activated carbon</option>
+          <option value="gravity" data-i18n="typeGravity">Gravity (candle) filter</option>
+          <option value="tap" data-i18n="typeTap">Tap-mounted filter</option>
+        </select></div>
+      <div class="field"><label for="unit-brand" data-i18n="unitBrand">Brand (optional)</label>
+        <input id="unit-brand" type="text" maxlength="60"></div>
+      <div class="field"><label for="unit-location" data-i18n="unitLocation">Location (optional)</label>
+        <input id="unit-location" type="text" maxlength="60" data-i18n-ph="unitLocationPh" placeholder="e.g. Kitchen"></div>
+      <div class="field"><label for="unit-install" data-i18n="installDate">Install date</label>
+        <input id="unit-install" type="date" required></div>
+      <div class="field wide"><label for="unit-note" data-i18n="note">Note (optional)</label>
+        <input id="unit-note" type="text" maxlength="200"></div>
+      <p class="error" id="unit-error" style="display:none"></p>
+      <div class="form-actions">
+        <button class="btn primary" type="submit" data-i18n="save">Save</button>
+        <button class="btn" type="button" id="unit-cancel" data-i18n="cancel">Cancel</button>
+      </div>
+    </form>
+
+    <h2 data-i18n="unitsTitle">Your filter units</h2>
+    <div class="toolbar">
+      <input id="unit-search" type="search" data-i18n-ph="searchPh" placeholder="Search units…">
+      <label class="check"><input id="unit-filter-due" type="checkbox"> <span data-i18n="filterDue">Due / overdue only</span></label>
+    </div>
+    <div id="unit-list"></div>
+  </section>
+
+  <!-- CARTRIDGES -->
+  <section id="tab-cartridges" class="tab-panel">
+    <div class="field"><label for="stage-unit-select" data-i18n="stagesFor">Cartridges for</label>
+      <select id="stage-unit-select"></select></div>
+    <h2 id="stages-for-label"></h2>
+
+    <div class="quick-add">
+      <p data-i18n="quickAdd">Quick-add a common cartridge:</p>
+      <div class="tpl-row">
+        <button class="btn small tpl-btn" type="button" data-tpl="sediment" data-i18n="tplSediment">Sediment Filter</button>
+        <button class="btn small tpl-btn" type="button" data-tpl="carbon" data-i18n="tplCarbon">Activated Carbon</button>
+        <button class="btn small tpl-btn" type="button" data-tpl="ro_membrane" data-i18n="tplRoMembrane">RO Membrane</button>
+        <button class="btn small tpl-btn" type="button" data-tpl="uv_lamp" data-i18n="tplUvLamp">UV Lamp</button>
+        <button class="btn small tpl-btn" type="button" data-tpl="post_carbon" data-i18n="tplPostCarbon">Post-Carbon (Taste &amp; Odour)</button>
+        <button class="btn small tpl-btn" type="button" data-tpl="mineral" data-i18n="tplMineral">Mineral Cartridge</button>
+      </div>
+      <p class="muted small" data-i18n="templateNote">Typical life values are general manufacturer guidance. Always follow your purifier manual.</p>
+    </div>
+
+    <h3 data-i18n="addStage">Add cartridge</h3>
+    <form id="stage-form" class="form" novalidate>
+      <div class="field"><label for="stage-name" data-i18n="stageName">Cartridge name</label>
+        <input id="stage-name" type="text" maxlength="60" data-i18n-ph="stageNamePh" placeholder="e.g. RO Membrane" required></div>
+      <div class="field"><label for="stage-life" data-i18n="lifeMonths">Life (months)</label>
+        <input id="stage-life" type="number" min="1" max="60" step="1" inputmode="numeric" required>
+        <small class="muted" data-i18n="lifeMonthsHint">Typical life — check your manual and adjust.</small></div>
+      <div class="field"><label for="stage-last" data-i18n="lastChanged">Last changed date</label>
+        <input id="stage-last" type="date" required></div>
+      <div class="field"><label for="stage-cost" data-i18n="costPerChange">Typical cost per change (৳, optional)</label>
+        <input id="stage-cost" type="number" min="0" max="1000000" step="1" inputmode="numeric"></div>
+      <div class="field wide"><label for="stage-note" data-i18n="note">Note (optional)</label>
+        <input id="stage-note" type="text" maxlength="200"></div>
+      <p class="error" id="stage-error" style="display:none"></p>
+      <div class="form-actions"><button class="btn primary" type="submit" data-i18n="save">Save</button></div>
+    </form>
+
+    <div id="stage-list"></div>
+
+    <h3 data-i18n="changeLogTitle">Replacement log</h3>
+    <form id="change-form" class="form" novalidate>
+      <div class="field"><label for="change-stage" data-i18n="stageName">Cartridge name</label>
+        <select id="change-stage"></select></div>
+      <div class="field"><label for="change-date" data-i18n="changeDate">Change date</label>
+        <input id="change-date" type="date" required></div>
+      <div class="field"><label for="change-cost" data-i18n="changeCost">Cost (৳)</label>
+        <input id="change-cost" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></div>
+      <div class="field"><label for="change-shop" data-i18n="changeShop">Shop / technician (optional)</label>
+        <input id="change-shop" type="text" maxlength="60" data-i18n-ph="changeShopPh" placeholder="e.g. Filter House, Mirpur"></div>
+      <div class="field wide"><label for="change-note" data-i18n="note">Note (optional)</label>
+        <input id="change-note" type="text" maxlength="200"></div>
+      <p class="error" id="change-error" style="display:none"></p>
+      <div class="form-actions"><button class="btn primary" type="submit" data-i18n="logChange">Log a replacement</button></div>
+    </form>
+    <div id="change-list"></div>
+  </section>
+
+  <!-- TDS -->
+  <section id="tab-tds" class="tab-panel">
+    <h2 data-i18n="tdsTitle">TDS readings (ppm)</h2>
+    <p class="muted" data-i18n="tdsNote">Bands follow WHO drinking-water palatability guidance for taste — they are not a safety verdict. Only a lab test can judge whether water is safe to drink.</p>
+    <form id="tds-form" class="form" novalidate>
+      <div class="field"><label for="tds-date" data-i18n="readingDate">Reading date</label>
+        <input id="tds-date" type="date" required></div>
+      <div class="field"><label for="tds-value" data-i18n="tdsValue">TDS (ppm)</label>
+        <input id="tds-value" type="number" min="0" max="10000" step="1" inputmode="numeric" required></div>
+      <div class="field"><label for="tds-source" data-i18n="tdsSource">Water source</label>
+        <select id="tds-source">
+          <option value="filtered" data-i18n="sourceFiltered">Filtered water</option>
+          <option value="tap" data-i18n="sourceTap">Tap water</option>
+        </select></div>
+      <div class="field wide"><label for="tds-note" data-i18n="note">Note (optional)</label>
+        <input id="tds-note" type="text" maxlength="200"></div>
+      <p class="error" id="tds-error" style="display:none"></p>
+      <div class="form-actions"><button class="btn primary" type="submit" data-i18n="addReading">Add TDS reading</button></div>
+    </form>
+    <p id="tds-trend" class="trend"></p>
+    <div id="tds-list"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="tab-panel">
+    <h2 data-i18n="settingsTitle">Data &amp; settings</h2>
+    <div class="settings-row">
+      <button id="export-btn" class="btn primary" type="button" data-i18n="exportBtn">Export data (JSON)</button>
+      <button id="import-btn" class="btn" type="button" data-i18n="importBtn">Import data (JSON)</button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+      <button id="erase-btn" class="btn danger" type="button" data-i18n="eraseBtn">Erase all data</button>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <p data-i18n="footerNote">All data stays in your browser (localStorage). No accounts, no network requests. Ships empty — every entry is yours.</p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/filter.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
